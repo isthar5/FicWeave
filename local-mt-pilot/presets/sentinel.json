@@ -1,0 +1,28 @@
+{
+  "target_lang": "zh-CN",
+  "terms": [
+    {
+      "source": "Sentinel",
+      "target": "哨兵",
+      "aliases": [
+        "Sentinels",
+        "センチネル"
+      ]
+    },
+    {
+      "source": "Guide",
+      "target": "向导",
+      "aliases": [
+        "Guides",
+        "ガイド"
+      ]
+    },
+    {
+      "source": "spirit animal",
+      "target": "精神体",
+      "aliases": [
+        "spirit animals"
+      ]
+    }
+  ]
+}

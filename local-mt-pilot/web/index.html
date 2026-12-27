@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>译间 FicWeave · 本地翻译工作台</title>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./review.css"><link rel="stylesheet" href="./reader.css">
+<script src="./app.js" defer></script><script src="./review.js" defer></script>
+<script src="./library.js" defer></script><script src="./shelf.js" defer></script>
+<script src="./rules.js" defer></script><script src="./reader.js" defer></script><link rel="stylesheet" href="./models.css"><script src="./models.js" defer></script></head>
+<body class="home">
+<div id="connectionHelp" role="alert">正在连接书房。如果此提示持续显示，请双击 启动翻译.cmd，然后 <a href="http://127.0.0.1:18082/">打开本地书房</a>。</div>
+<header><div class="brand"><span class="mark">译</span><h1>译间</h1></div><nav><button id="homeTab">我的书房</button><button id="deskTab">翻译工作台</button><button id="modelTab" aria-haspopup="dialog">模型管理</button></nav><div class="connection"><span id="service" class="pill">正在检测服务</span><button id="refresh" class="quiet">刷新</button></div></header>
+<main>
+<div id="welcome"><small>YIJIAN　/　LIBRARY</small><h2>我的书房</h2><button id="resume" hidden></button></div>
+<details class="card" id="shelf"><summary>个人图书馆 · 继续阅读与翻译记忆</summary>
+<div class="toolbar"><select id="filterBy" aria-label="搜索范围"></select><input id="queryBook" placeholder="搜索文章或标签"><select id="byWorld" aria-label="原作"></select>
+<select id="byRead" aria-label="阅读状态"></select><select id="byLang" aria-label="语言"><option value="">全部语言</option><option value="en">英语</option><option value="ja">日语</option></select>
+<label><input type="checkbox" id="starOnly">仅收藏</label><button id="findBooks" class="primary">查询</button></div>
+<p id="bookStats"></p><div id="books"></div><div class="toolbar"><button id="older">上一页</button><button id="newer">下一页</button></div>
+<details><summary>跨篇记忆与最近 50 次修正</summary><div id="lessons"></div></details>
+<details><summary>阅读记录与偏好</summary><label><input type="checkbox" id="tracking">自动记录阅读进度及事件</label><div id="interests"></div><button id="exportEvents">导出阅读事件</button><button id="clearEvents">清空事件（保留书签和收藏）</button></details></details>
+<section class="intro"><div><p class="eyebrow">LOCAL WORKSPACE</p><h2>把文章交给本地模型。</h2><p>选择原文，开始翻译，再用代码检查完整性和术语。</p></div><div class="local-note">模型 <strong>检测中</strong><br><span id="model-host">127.0.0.1:18080</span><br><span>全文本地翻译 · 单段 API 可选</span></div></section>
+<details class="card" id="providerPanel">
+<summary>自定义 API 设置 · <span id="providerState">未启用</span></summary>
+<p class="hint">兼容 OpenAI Chat Completions。仅当你确认测试或在校订页手动提交单段时才会请求服务，可能产生费用。</p>
+<div class="fields"><div><label for="apiUrl">服务地址（包含服务商要求的版本路径）</label><input id="apiUrl" autocomplete="off" placeholder="https://example.com/v1"></div>
+<div><label for="apiModel">模型 ID</label><input id="apiModel" autocomplete="off" placeholder="填写服务商提供的模型 ID"></div></div>
+<div class="fields"><div><label for="apiKey">API Key（本机服务可留空）</label><input id="apiKey" type="password" autocomplete="off" placeholder="仅当前页面有效"></div>
+<div><label for="apiLimit">单次最大输出 Token</label><input id="apiLimit" type="number" min="64" max="8192" value="2048"></div></div>
+<p class="hint">自动补全 /chat/completions。远程使用 HTTPS，密钥只填入密钥栏。此浏览器仅记住地址、模型和上限，刷新后请重新启用。</p>
+<div class="toolbar"><button id="apiApply" class="primary">保存并启用</button><button id="apiTest">测试连接</button><button id="apiClear">停用并清除配置</button></div>
+<div id="apiMessage" role="status"></div></details>
+<div id="notice" role="alert" hidden></div>
+<div class="layout">
+<section class="card controls"><h3>准备文章</h3><label for="source">工作区里的 HTML / TXT</label><select id="source"><option value="">请选择原文</option></select><p id="location" class="hint"></p>
+<div class="divider"><span>或从电脑选择</span></div>
+<label class="upload" for="upload"><strong>选择 HTML 或 TXT 文件</strong><span>HTML / HTM / XHTML / TXT · 最大 25 MB</span><input type="file" id="upload" accept=".html,.htm,.xhtml,.txt"></label>
+<details><summary>附加文章词表（可选）</summary><p class="hint">工作区文件自动读取同名 .terms.json；上传文件可在此附加 JSON 词表。</p><label for="terms">词表 JSON</label><input id="terms" type="file" accept=".json"><p id="terms-note" class="hint"></p></details>
+<div class="fields"><div><label for="language">源语言</label><select id="language"><option value="auto">自动识别</option><option value="English">英语</option><option value="Japanese">日语</option></select></div><div><label for="mode">翻译范围</label><select id="mode"><option value="full">全文翻译</option><option value="preview">先试译 5 段</option></select></div></div>
+<label for="layout">阅读模式</label><select id="layout"><option value="alternating">双语对照：一段原文、一段译文</option><option value="translated">仅纯译文</option></select><p class="hint">双语模式额外生成阅读版 HTML，纯译文也会保留；只检验译文，不会把对照原文当成漏译。</p>
+<div class="fields"><div><label for="encoding">原文编码</label><select id="encoding"><option value="utf-8-sig">UTF-8</option><option value="cp932">CP932 / Shift-JIS（日文）</option><option value="utf-16">UTF-16</option><option value="gb18030">GB18030 / GBK</option></select></div><div><label for="work">AO3 通用预设</label><select id="work"><option value="">不启用</option><option value="abo">ABO / Omegaverse</option><option value="sentinel">哨兵向导</option><option value="soulmate">灵魂伴侣</option><option value="hanahaki">花吐症</option><option value="au">平行世界 AU</option></select></div></div>
+<p class="hint">支持英译中、日译中；日语会检查假名残留。TXT 按非空行翻译并保留换行，缺少原作信息时请手动选择词表。纯汉字原文请手动选择日语，译后仍可能需要人工复核。</p>
+<div id="file-info" class="file-info" hidden><div><span>待译正文</span><strong id="segments">—</strong></div><div><span>有效术语</span><strong id="term-count">—</strong></div><p id="scope" class="hint"></p><details><summary>查看词表来源</summary><ul id="term-sources"></ul></details></div>
+<details id="libraryPanel"><summary>作品识别与 Wiki 知识库</summary>
+<p class="hint" id="libInfo">请先选择原文。</p>
+<label>归档原作<select id="libFandom"></select></label>
+<div class="toolbar"><button id="libArchive">确认归档</button><button id="libNew">登记新原作</button></div>
+<label>人物名<input id="libName" placeholder="输入原文人物名"></label>
+<div class="toolbar"><button id="libOffline">离线查询</button><button id="libFetch">按需联网</button><button id="libRefresh">强制刷新</button></div>
+<p id="libStatus" role="status"></p>
+<details><summary>管理 Wiki 来源</summary><div id="libSources"></div><div class="toolbar"><button id="libAdd">添加 MediaWiki</button><button id="libOfficial">登记官网</button><button id="libManual">手动添加译名</button></div>
+<label>导入本作候选译名（JSON 词表或 Markdown 前两列）<input id="libFile" type="file" accept=".json,.md"></label></details>
+<details><summary>查看本作候选资料</summary><div id="libEntries"></div></details>
+</details>
+<button class="secondary" id="review" disabled>篇内术语与双语校订</button>
+<button class="secondary" id="readNow">进入阅读</button>
+<details class="advanced"><summary>翻译选项 · 默认逐段</summary>
+<label for="batch">每次最多翻译</label><select id="batch"><option value="1">1 段 · 稳定</option><option value="2">2 段 · 实验</option><option value="4">4 段 · 实验</option></select>
+<label class="check"><input type="checkbox" id="literary">文学语气和节奏提示</label>
+<label class="check"><input type="checkbox" id="contextual">对话和指代按需参考前文</label>
+<label class="check"><input type="checkbox" id="examples">参考同原作、同关系标签和 AU 的跨篇同句译法</label>
+<label for="contextBudget">每次请求的额外提示上限（估算 Token）</label>
+<input id="contextBudget" type="number" min="0" max="500" step="1" value="500">
+<p class="hint">按需分配 0 / 80 / 150 / 300 / 500，取较小上限。设为 0 会关闭额外提示，仍执行术语校验。原文及基础指令另计。</p>
+<p class="hint">批量仅用于短纯文本，异常项单独重译。上下文最多引用前段末尾 120 字，可能增加本地耗时。</p></details>
+<label class="check"><input id="replace" type="checkbox"><span>备份并更新已有译稿</span></label><p id="exists" class="hint"></p>
+<div class="actions"><button id="translate" class="primary" disabled>开始翻译并检验</button><button id="audit" class="secondary" disabled>仅检验已有全文</button></div><p class="hint">翻译调用所选本机服务；检验为纯代码，模型 token 消耗为 0。原文保持不变。</p>
+</section>
+<section class="card task"><div class="section-heading"><h3>当前任务</h3><button id="cancel" class="danger" hidden>停止任务</button></div>
+<div id="empty" class="empty"><div class="empty-icon">文</div><h3>从左侧选择一篇文章</h3><p>任务进度、检验报告和下载文件会显示在这里。</p></div>
+<div id="job" hidden><div class="job-title"><h4 id="job-name"></h4><span id="job-status" class="pill"></span></div><p id="message" role="status" aria-live="polite"></p><progress id="progress" value="0" max="100"></progress><p id="progress-label" class="hint"></p>
+<div class="metrics"><div><span>本次模型调用</span><strong id="calls">—</strong></div><div><span>输入 token</span><strong id="input-tokens">—</strong></div><div><span>输出 token</span><strong id="output-tokens">—</strong></div></div><p id="usage-note" class="hint"></p>
+<div id="audit-result" hidden><h4>全文检验</h4><div id="audit-summary" class="audit-summary"></div><ul id="issues"></ul><p id="residual" class="hint"></p></div>
+<div id="downloads" class="downloads"></div><details class="log-panel" open><summary>运行日志</summary><pre id="logs" tabindex="0"></pre></details></div>
+</section>
+</div>
+<section class="card history"><div class="section-heading"><h3>最近任务</h3><span class="hint">重启后保留记录，未完成任务可重新开始续传</span></div><div id="history"><p class="hint">还没有任务。</p></div></section>
+<footer>词表与缓存保存在本机。检验通过表示结构与规则检查通过，不替代文学质量审校。</footer>
+</main>
+<dialog id="modelCenter" aria-labelledby="modelTitle">
+<div class="mc-head"><div><small>译间　/　服务设置</small><h2 id="modelTitle">模型管理中心</h2></div><button id="mcClose">关闭</button></div>
+<div class="mc-tabs"><button id="mcLocal" aria-pressed="true">本地翻译</button><button id="mcCloud" aria-pressed="false">云端校订</button></div>
+<form id="mcForm">
+<p class="hint" id="mcCurrent"></p>
+<div class="mc-grid">
+<label>接口类型<select name="engine"><option value="ollama">Ollama</option><option value="openai">OpenAI 兼容 · 本机</option></select></label>
+<label>本机服务地址<input name="host" required autocomplete="off"></label>
+</div>
+<label>模型 ID<input name="model" required list="mcNames" autocomplete="off" placeholder="输入模型 ID 或检测后选择"></label>
+<datalist id="mcNames"></datalist>
+<div class="toolbar"><button type="button" id="mcScan">检测并获取模型</button><button type="button" id="mcTest">试译固定短句</button></div>
+<div id="mcChoices"></div>
+<details><summary>生成参数</summary><div class="mc-grid">
+<label>温度<input name="temperature" type="number" min="0" max="2" step="any" required></label>
+<label>Top P<input name="top_p" type="number" min="0.01" max="1" step="any" required></label>
+<label>输出上限（Token）<input name="num_predict" type="number" min="64" max="32768" required></label>
+<label>上下文窗口（Token）<input name="num_ctx" type="number" min="1024" max="65536" required></label>
+<label>内存保留（分钟）<input name="keep_alive" type="number" min="0" max="120" required></label>
+</div></details>
+<p class="hint">仅连接本机免密接口，请自行确认服务未转发到云端。保存后用于工作台试译、全文翻译和本地重译。试译只发送固定英文例句。</p>
+<div class="mc-head"><button type="button" id="mcReset">填入默认配置</button><button class="primary" id="mcSave">保存并应用</button></div>
+</form>
+<div id="mcMessage" role="status"></div>
+<div id="mcRemote" hidden></div>
+</dialog>
+<dialog id="reader" aria-label="阅读器">
+<div class="readerBar"><button id="leaveReader">← 返回</button><strong id="readerName"></strong>
+<button id="toggleIndex">目录 / 搜索</button><button id="toggleStyle">排版</button><button id="editReading">校订</button></div>
+<div id="readOptions" hidden>
+<label>显示<select id="readMode"><option value="both">上下双语</option><option value="parallel">左右双语</option><option value="zh">仅中文</option><option value="src">仅原文</option></select></label>
+<label>纸张<select id="paper"><option value="warm">暖纸</option><option value="white">白纸</option><option value="green">青瓷</option><option value="night">夜读</option></select></label>
+<label>字体<select id="readFont"><option value="serif">宋体</option><option value="sans">黑体</option></select></label>
+<label>字号<input id="readSize" type="range" min="15" max="34" value="21"></label>
+<label>行距<input id="leading" type="range" min="15" max="26" value="20"></label>
+<label>栏宽<input id="measure" type="range" min="520" max="1020" value="720"></label>
+</div>
+<div id="bookIndex" hidden><input type="search" id="findText" placeholder="搜索原文或译文" aria-label="搜索正文"><div id="indexItems"></div></div>
+<div id="scrollBook" tabindex="0"><article id="pages"></article></div>
+<div class="readerBar bottom"><button id="previousScreen">上一屏</button><input id="readSeek" type="range" min="1" aria-label="阅读进度"><span id="readPercent"></span><button id="nextScreen">下一屏</button></div>
+</dialog>
+<dialog id="studio" aria-labelledby="studioTitle">
+<div class="section-heading"><h3 id="studioTitle">篇内术语与双语校订</h3><button class="quiet" id="closeStudio">返回工作台</button></div>
+<p id="feedback" role="status"></p>
+<div class="reviewGrid"><aside>
+<h4>本篇术语 <span id="termTotal"></span></h4>
+<input id="filter" placeholder="查找原名或译名" aria-label="搜索候选">
+<select size="7" id="candidate" aria-label="术语候选"></select>
+<div id="origins"></div><div id="locations"></div>
+<label for="originalName">原名</label><input id="originalName">
+<label for="targetName">本篇译名</label><input id="targetName">
+<div class="toolbar"><button id="setTerm" class="primary">确认本篇译名</button><button id="removeTerm" class="secondary">撤销覆盖</button></div>
+<p class="hint">Wiki 和历史词表仅提供建议。确认后用于下次翻译和检验，不改动原作词库。</p>
+</aside><section>
+<div class="toolbar"><button id="prev">上一段</button><input type="number" min="1" id="number" aria-label="段号"><span id="total"></span><button id="next">下一段</button><button id="nextIssue">下一处问题</button></div>
+<h4>原文</h4><div id="sourceText"></div>
+<details id="rules"><summary>动态检索与预算 · 翻译偏好 · AU · 章节状态</summary>
+<div id="planSummary"></div><div id="planItems"></div>
+<p class="hint">同名规则按范围覆盖。原文和已确认术语优先。识别到 AU 或添加本篇 AU 后，原作事实暂停使用。只用于本地翻译。</p>
+<div id="ruleInfo"></div><label>范围<select id="binding"></select></label>
+<label>规则名<input id="ruleKey" maxlength="48" placeholder="例如 角色身份、对话语气、场景、叙述视角"></label>
+<label>原文关键词<input id="ruleCue" maxlength="64" placeholder="留空适用整个范围，人物规则必填"></label>
+<label>内容<input id="ruleText" maxlength="200" placeholder="例如 本文中是大学生，称呼按原文保留"></label>
+<button id="ruleSave" class="primary">保存新版本</button>
+<p class="hint">章节状态从本段起持续到本章结束。更新同一范围、同一名称会保留旧版。已确认的篇内译文继续优先复用。</p>
+<div id="ruleStatus" role="status"></div><h4>本段偏好提示预览</h4><div id="rulePreview"></div>
+<h4>规则与版本</h4><div id="ruleList"></div></details>
+<div id="editor"><details><summary>查看初始译文与历史版本</summary><div id="baseText"></div><div id="versions"></div></details>
+<label for="draft">校订译文 <span id="confirmState"></span></label><textarea id="draft" rows="7"></textarea>
+<div id="suggested"></div><label id="shareBox"><input type="checkbox" id="shareExample">确认时允许同原作、同关系标签和 AU 的其他文章参考此段</label>
+<input id="whyEdit" placeholder="修正原因，如称呼、敬语或习惯表达（可选）">
+<p id="segmentIssues"></p><p class="hint">保留 ⟦数字⟧ 标记及顺序。草稿只用于校订稿，确认后下次翻译可复用本篇本段。</p>
+<div class="toolbar"><button id="regenerate">本地重译此段</button><button class="secondary" id="saveDraft">保存草稿</button><button class="primary" id="confirmDraft">确认并记忆</button><button id="revoke">取消记忆</button></div>
+<div class="toolbar" id="remoteActions" hidden><button id="apiReview">API 校对此段</button><button id="apiTranslate">API 重译此段</button><span class="hint" id="remoteModel"></span></div>
+<div class="toolbar"><button id="dualExport">导出双语校订稿</button><button id="monoExport">导出纯译校订稿</button></div>
+</div><p class="hint" id="notReady">生成全文译稿后可编辑。现在可以浏览原文并确认术语。</p>
+</section></div></dialog>
+</body></html>

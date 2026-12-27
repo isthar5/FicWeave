@@ -1,0 +1,20 @@
+#modelCenter{width:min(620px,94vw);max-height:90dvh;padding:clamp(16px,4vw,32px);border:1px solid #ddd5c7;border-radius:18px;background:#fffcf6;color:#233f36;box-shadow:0 24px 80px #162e2940}
+#modelCenter::backdrop{background:#172d2866}
+body:has(#modelCenter[open]){overflow:hidden}
+.mc-head,.mc-tabs,#mcChoices{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mc-head{justify-content:space-between}
+.mc-head small{color:#946049;letter-spacing:.1em}
+.mc-head h2{font:600 26px var(--bookfont);margin:5px 0}
+.mc-tabs{margin:18px 0;padding:4px;background:#eeeae1;border-radius:12px}
+.mc-tabs button{flex:1;border:0;background:transparent;color:#495f55}
+.mc-tabs [aria-pressed=true]{background:#255648;color:white}
+.mc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+#mcForm label{display:block;font-size:14px;margin:8px 0}
+#mcForm label[hidden]{display:none}
+#mcForm input,#mcForm select{display:block;width:100%;padding:10px;margin-top:6px;color:inherit;background:white;border:1px solid #c7cfc6;border-radius:8px;font:inherit}
+#mcForm details{border-block:1px solid #ddd5c7;margin:16px 0;padding:12px 0}
+#mcForm summary{cursor:pointer}
+#mcMessage:not(:empty){background:#e9efe8;padding:12px;border-radius:8px;margin-top:14px}
+#mcChoices button,#mcMessage,#mcCurrent,.local-note{overflow-wrap:anywhere;white-space:normal}
+#mcChoices button{max-width:100%;font-size:13px}
+@media(max-width:680px){header nav{display:flex;flex-wrap:wrap}header nav button{font-size:13px;padding:7px}}

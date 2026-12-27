@@ -1,0 +1,20 @@
+{
+  "target_lang": "zh-CN",
+  "terms": [
+    {
+      "source": "soulmate",
+      "target": "灵魂伴侣",
+      "aliases": [
+        "soulmates",
+        "ソウルメイト"
+      ]
+    },
+    {
+      "source": "soulmark",
+      "target": "灵魂印记",
+      "aliases": [
+        "soulmarks"
+      ]
+    }
+  ]
+}

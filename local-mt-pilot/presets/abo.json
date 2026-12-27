@@ -1,0 +1,42 @@
+{
+  "target_lang": "zh-CN",
+  "terms": [
+    {
+      "source": "pheromone",
+      "target": "信息素",
+      "aliases": [
+        "pheromones",
+        "フェロモン"
+      ]
+    },
+    {
+      "source": "suppressant",
+      "target": "抑制剂",
+      "aliases": [
+        "suppressants",
+        "抑制剤"
+      ]
+    },
+    {
+      "source": "scent gland",
+      "target": "腺体",
+      "aliases": [
+        "scent glands"
+      ]
+    },
+    {
+      "source": "heat cycle",
+      "target": "发情期",
+      "aliases": [
+        "発情期"
+      ]
+    },
+    {
+      "source": "Omegaverse",
+      "target": "ABO世界观",
+      "aliases": [
+        "オメガバース"
+      ]
+    }
+  ]
+}

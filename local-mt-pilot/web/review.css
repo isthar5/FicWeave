@@ -1,0 +1,39 @@
+#shelf{margin-bottom:20px}#shelf summary{cursor:pointer;font-weight:600}#shelf select{width:auto}
+#queryBook,#whyEdit{font:inherit;border:1px solid var(--line);padding:9px;border-radius:8px}
+.bookRow,#suggested p,#interests{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-bottom:1px solid var(--line)}
+#books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+#lessons{max-height:420px;overflow:auto}#whyEdit{width:100%}
+#studio #shareExample{width:auto}
+#planSummary{color:var(--green);font-weight:bold;margin-top:12px}
+#planItems{max-height:205px;overflow:auto}
+#contextBudget{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px}
+#rules{padding:12px;background:#f6f8fc;border-radius:10px;margin:12px 0}
+#rules summary{cursor:pointer;font-weight:600}
+#rulePreview,#ruleList{white-space:pre-wrap;overflow-wrap:anywhere}
+#ruleList{max-height:320px;overflow:auto}
+#ruleSave{margin:12px 0}
+#libraryPanel{margin:16px 0;overflow-wrap:anywhere}
+#libName{width:100%;font:inherit;padding:8px}
+#libEntries,#libSources,#libInfo,#libStatus{white-space:pre-wrap;max-height:240px;overflow:auto}
+#providerPanel{margin-bottom:20px;overflow-wrap:anywhere}
+#providerPanel input{width:100%;padding:10px;border:1px solid #cbd6e2;border-radius:8px;font:inherit}
+#providerPanel summary{font-weight:600;cursor:pointer}
+#apiMessage{color:var(--green)}
+#studio{width:min(1100px,96vw);max-height:92vh;border:1px solid var(--line);border-radius:18px;padding:24px;color:var(--ink)}
+#studio::backdrop{background:#10243899}
+.reviewGrid{display:grid;grid-template-columns:minmax(240px,32%) minmax(0,1fr);gap:28px}
+#studio h4{margin:8px 0}
+#studio input,#studio textarea,#candidate{width:100%;padding:10px;border:1px solid #cbd6e2;border-radius:8px;font:inherit;background:white;color:inherit}
+#candidate{height:180px;margin:8px 0}
+#studio textarea{resize:vertical;line-height:1.8}
+#studio #number{width:82px}
+#studio button{padding:7px 11px;font-size:14px;height:auto;overflow-wrap:anywhere}
+#studio button:not(.primary){background:#edf3fa;color:#23446a}
+#feedback,#sourceText,#baseText{background:#f3f7fb;padding:14px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+#sourceText{font:18px/1.8 Georgia,serif;margin-bottom:16px;max-height:36vh;overflow:auto}
+#origins,#locations,.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#origins,#locations,#versions{max-height:155px;overflow:auto;overflow-wrap:anywhere}
+#segmentIssues{color:#9c4118}
+#confirmState{color:var(--green)}
+.advanced,#review{margin-top:14px}
+@media(max-width:760px){.reviewGrid{grid-template-columns:1fr}#studio{padding:16px}}
